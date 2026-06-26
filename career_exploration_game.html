@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>나의 가능성, 빛나는 나!</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Nanum Gothic', 'Apple SD Gothic Neo', sans-serif; background: #f8f6ff; min-height: 100vh; display: flex; justify-content: center; padding: 1rem; }
+  .game-wrap { max-width: 680px; width: 100%; }
+
+  .progress-bar-wrap { background: #e8e4f8; border-radius: 20px; height: 12px; margin-bottom: 0.5rem; }
+  .progress-bar-fill { height: 12px; border-radius: 20px; background: linear-gradient(90deg, #ff9f43, #ff6b81, #a29bfe); transition: width 0.6s ease; }
+  .step-label { font-size: 13px; color: #9c89b8; margin-bottom: 1.2rem; text-align: center; }
+
+  .stage-header { text-align: center; margin-bottom: 1.5rem; }
+  .stage-badge { display: inline-block; background: #ede7f6; color: #5a189a; font-size: 12px; font-weight: 700; border-radius: 20px; padding: 3px 12px; margin-bottom: 8px; }
+  .stage-title { font-size: 22px; font-weight: 800; color: #2d2d2d; }
+  .stage-sub { font-size: 14px; color: #888; margin-top: 6px; }
+
+  .activity-card { background: white; border: 1px solid #e8e0f5; border-radius: 16px; padding: 1.2rem 1.4rem; margin-bottom: 1rem; }
+  .activity-title { font-size: 15px; font-weight: 700; color: #2d2d2d; margin-bottom: 1rem; }
+
+  .skill-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .skill-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 10px 6px; border-radius: 12px; border: 1.5px solid #e0d8f5; background: #faf8ff; transition: all 0.2s; }
+  .skill-item:hover { border-color: #a29bfe; background: #f0eeff; }
+  .skill-item.selected { border-color: #a29bfe; background: #ece9ff; }
+  .skill-emoji { font-size: 30px; }
+  .skill-label { font-size: 11px; color: #666; text-align: center; }
+
+  .strength-box { border: 1px solid #e0d8f5; border-radius: 10px; padding: 12px; margin-top: 0.5rem; }
+  .strength-box textarea { width: 100%; border: none; background: transparent; resize: none; font-size: 14px; color: #2d2d2d; outline: none; font-family: inherit; }
+
+  .job-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .job-item { display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; padding: 10px 6px; border-radius: 12px; border: 1.5px solid #ffe0c8; background: #fff9f5; transition: all 0.2s; }
+  .job-item:hover { border-color: #ff9f43; background: #fff5e6; }
+  .job-item.selected { border-color: #ff9f43; background: #fff0dd; }
+  .job-emoji { font-size: 28px; }
+  .job-label { font-size: 11px; color: #666; text-align: center; }
+
+  .feedback-bubble { background: #f0f9f4; border-left: 3px solid #00b894; border-radius: 0 10px 10px 0; padding: 10px 14px; margin-top: 10px; font-size: 13px; color: #2d6a4f; display: none; }
+  .feedback-bubble.show { display: block; }
+
+  .goal-list { display: flex; flex-direction: column; gap: 10px; }
+  .goal-item { display: flex; align-items: center; gap: 10px; }
+  .goal-num { width: 28px; height: 28px; border-radius: 50%; background: #ede7f6; color: #5a189a; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .goal-input { flex: 1; border: 1px solid #e0d8f5; border-radius: 8px; padding: 8px 10px; font-size: 13px; background: white; color: #2d2d2d; font-family: inherit; outline: none; }
+  .goal-input:focus { border-color: #a29bfe; }
+
+  .btn-next { width: 100%; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #a29bfe, #fd79a8); color: white; font-size: 16px; font-weight: 800; cursor: pointer; margin-top: 1.2rem; letter-spacing: 0.5px; transition: opacity 0.2s, transform 0.1s; }
+  .btn-next:hover { opacity: 0.92; }
+  .btn-next:active { transform: scale(0.98); }
+
+  .cheer-box { text-align: center; background: linear-gradient(135deg, #fff5e6, #ffe0f0); border-radius: 16px; padding: 1.4rem; margin-bottom: 1rem; }
+  .cheer-emoji { font-size: 40px; }
+  .cheer-text { font-size: 15px; color: #5a3e75; margin-top: 8px; font-weight: 700; }
+
+  .final-card { background: linear-gradient(135deg, #f8f4ff, #fff0fa); border: 1px solid #d0b8ff; border-radius: 20px; padding: 1.5rem; margin-bottom: 1rem; }
+  .final-title { font-size: 18px; font-weight: 800; color: #5a189a; margin-bottom: 1rem; text-align: center; }
+  .final-section { margin-bottom: 0.8rem; }
+  .final-label { font-size: 12px; color: #9c89b8; margin-bottom: 4px; font-weight: 700; }
+  .final-value { font-size: 14px; color: #3d2c6e; }
+  .final-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: #ede7f6; color: #5a189a; border-radius: 20px; font-size: 12px; padding: 4px 10px; }
+
+  .ai-feedback-box { background: white; border: 1px solid #d0b8ff; border-radius: 14px; padding: 1.2rem; margin-top: 1rem; }
+  .ai-label { font-size: 12px; color: #9c89b8; margin-bottom: 8px; font-weight: 700; }
+  .ai-text { font-size: 14px; color: #3d2c6e; line-height: 1.8; }
+
+  .star-burst { position: fixed; pointer-events: none; font-size: 30px; animation: floatUp 1.2s ease forwards; z-index: 9999; }
+  @keyframes floatUp { 0% { opacity: 1; transform: translateY(0) scale(1); } 100% { opacity: 0; transform: translateY(-120px) scale(1.5); } }
+
+  .section-hidden { display: none; }
+
+  .name-input-wrap { background: white; border-radius: 14px; padding: 1rem; margin-bottom: 1.5rem; border: 1px solid #e0d8f5; }
+  .name-input-wrap input { width: 100%; border: 1px solid #e0d8f5; border-radius: 8px; padding: 10px; font-size: 15px; background: #faf8ff; color: #2d2d2d; font-family: inherit; outline: none; }
+  .name-input-wrap input:focus { border-color: #a29bfe; }
+
+  .mission-box { background: white; border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; border: 1px solid #e0d8f5; text-align: left; }
+  .mission-row { font-size: 13px; color: #2d2d2d; padding: 5px 0; }
+
+  @media (max-width: 480px) {
+    .skill-grid, .job-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .skill-emoji, .job-emoji { font-size: 24px; }
+    .skill-label, .job-label { font-size: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="game-wrap">
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+  <div class="step-label" id="stepLabel">시작 전</div>
+
+  <!-- 인트로 -->
+  <div id="introScreen">
+    <div style="text-align:center; padding: 2rem 0;">
+      <div style="font-size:60px; margin-bottom:1rem;">🌟</div>
+      <div style="font-size:26px; font-weight:800; color:#2d2d2d; margin-bottom:0.5rem;">나의 가능성, 빛나는 나!</div>
+      <div style="font-size:14px; color:#888; margin-bottom:2rem;">나만의 강점을 찾아 멋진 미래를 만들어봐요</div>
+      <div class="mission-box">
+        <div style="font-size:13px; color:#888; margin-bottom:8px;">📋 오늘 탐험할 미션</div>
+        <div class="mission-row">⭐ 1단계 &nbsp; 나를 알아보기</div>
+        <div class="mission-row">💪 2단계 &nbsp; 내 강점 찾기</div>
+        <div class="mission-row">🔍 3단계 &nbsp; 직업 탐색하기</div>
+        <div class="mission-row">🎯 4단계 &nbsp; 나의 진로 목표 세우기</div>
+      </div>
+      <div class="name-input-wrap">
+        <div style="font-size:13px; color:#888; margin-bottom:6px;">이름을 입력해 주세요</div>
+        <input id="nameInput" placeholder="예: 김하늘" />
+      </div>
+      <button class="btn-next" onclick="startGame()">🚀 탐험 시작!</button>
+    </div>
+  </div>
+
+  <!-- 1단계 -->
+  <div id="stage1Screen" class="section-hidden">
+    <div class="stage-header">
+      <div class="stage-badge">⭐ 1단계</div>
+      <div class="stage-title">나를 알아보기</div>
+      <div class="stage-sub">잘하는 것과 좋아하는 것을 선택해봐요</div>
+    </div>
+    <div class="activity-card">
+      <div class="activity-title">✅ 내가 잘하거나 좋아하는 것은? <span style="font-size:12px;color:#aaa;">(여러 개 선택 가능)</span></div>
+      <div class="skill-grid">
+        <div class="skill-item" onclick="toggleSkill(this,'책 읽기')"><div class="skill-emoji">📚</div><div class="skill-label">책 읽기</div></div>
+        <div class="skill-item" onclick="toggleSkill(this,'그림 그리기')"><div class="skill-emoji">🎨</div><div class="skill-label">그림 그리기</div></div>
+        <div class="skill-item" onclick="toggleSkill(this,'계산하기')"><div class="skill-emoji">🔢</div><div class="skill-label">계산하기</div></div>
+        <div class="skill-item" onclick="toggleSkill(this,'노래 부르기')"><div class="skill-emoji">🎤</div><div class="skill-label">노래 부르기</div></div>
+        <div class="skill-item" onclick="toggleSkill(this,'요리하기')"><div class="skill-emoji">🍳</div><div class="skill-label">요리하기</div></div>
+        <div class="skill-item" onclick="toggleSkill(this,'조립·만들기')"><div class="skill-emoji">🧩</div><div class="skill-label">조립·만들기</div></div>
+        <div class="skill-item" onclick="toggleSkill(this,'사진 찍기')"><div class="skill-emoji">📷</div><div class="skill-label">사진 찍기</div></div>
+        <div class="skill-item" onclick="toggleSkill(this,'식물 돌보기')"><div class="skill-emoji">🌱</div><div class="skill-label">식물 돌보기</div></div>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="activity-title">✍️ 내가 가장 잘하는 것 한 가지를 써봐요</div>
+      <div class="strength-box"><textarea id="bestSkill" rows="2" placeholder="예: 나는 그림 그리기를 잘해요!" maxlength="80"></textarea></div>
+    </div>
+    <button class="btn-next" onclick="goStage2()">다음 단계로 → 💪</button>
+  </div>
+
+  <!-- 2단계 -->
+  <div id="stage2Screen" class="section-hidden">
+    <div class="stage-header">
+      <div class="stage-badge">💪 2단계</div>
+      <div class="stage-title">내 강점 찾기</div>
+      <div class="stage-sub">다른 사람이 나에게 칭찬한 말을 떠올려봐요</div>
+    </div>
+    <div class="cheer-box">
+      <div class="cheer-emoji">🥰</div>
+      <div class="cheer-text" id="cheerMessage">1단계 완성! 정말 잘 했어요!</div>
+    </div>
+    <div class="activity-card">
+      <div class="activity-title">💬 친구, 선생님, 가족이 나에게 칭찬한 말은?</div>
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:20px;">👩‍🏫</span>
+          <input class="goal-input" id="praise1" placeholder="선생님이 칭찬한 말" style="width:100%;" oninput="showPraiseFeedback()" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:20px;">👨‍👩‍👧</span>
+          <input class="goal-input" id="praise2" placeholder="가족이 칭찬한 말" style="width:100%;" oninput="showPraiseFeedback()" />
+        </div>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span style="font-size:20px;">🧑‍🤝‍🧑</span>
+          <input class="goal-input" id="praise3" placeholder="친구가 칭찬한 말" style="width:100%;" oninput="showPraiseFeedback()" />
+        </div>
+      </div>
+      <div class="feedback-bubble" id="praiseFeedback">💚 정말 소중한 칭찬이에요! 그 말이 바로 여러분의 강점이랍니다.</div>
+    </div>
+    <button class="btn-next" onclick="goStage3()">다음 단계로 → 🔍</button>
+  </div>
+
+  <!-- 3단계 -->
+  <div id="stage3Screen" class="section-hidden">
+    <div class="stage-header">
+      <div class="stage-badge">🔍 3단계</div>
+      <div class="stage-title">직업 탐색하기</div>
+      <div class="stage-sub">해보고 싶은 직업에 체크해봐요!</div>
+    </div>
+    <div class="activity-card">
+      <div class="activity-title">🏅 해보고 싶은 직업을 골라봐요 <span style="font-size:12px;color:#aaa;">(여러 개 가능)</span></div>
+      <div class="job-grid">
+        <div class="job-item" onclick="toggleJob(this,'편의점 직원')"><div class="job-emoji">🏪</div><div class="job-label">편의점 직원</div></div>
+        <div class="job-item" onclick="toggleJob(this,'요리사')"><div class="job-emoji">👨‍🍳</div><div class="job-label">요리사</div></div>
+        <div class="job-item" onclick="toggleJob(this,'사무 보조')"><div class="job-emoji">💼</div><div class="job-label">사무 보조</div></div>
+        <div class="job-item" onclick="toggleJob(this,'원예사')"><div class="job-emoji">🌸</div><div class="job-label">원예사</div></div>
+        <div class="job-item" onclick="toggleJob(this,'택배 직원')"><div class="job-emoji">📦</div><div class="job-label">택배 직원</div></div>
+        <div class="job-item" onclick="toggleJob(this,'청소 직원')"><div class="job-emoji">🧹</div><div class="job-label">청소 직원</div></div>
+        <div class="job-item" onclick="toggleJob(this,'제과·제빵사')"><div class="job-emoji">🥐</div><div class="job-label">제과·제빵사</div></div>
+        <div class="job-item" onclick="toggleJob(this,'동물 돌봄')"><div class="job-emoji">🐾</div><div class="job-label">동물 돌봄</div></div>
+      </div>
+    </div>
+    <div class="activity-card">
+      <div class="activity-title">✍️ 가장 해보고 싶은 직업과 그 이유를 써봐요</div>
+      <div style="margin-bottom:8px;">
+        <div style="font-size:12px; color:#aaa; margin-bottom:4px;">해보고 싶은 직업</div>
+        <input class="goal-input" id="dreamJob" placeholder="예: 요리사" style="width:100%;" />
+      </div>
+      <div>
+        <div style="font-size:12px; color:#aaa; margin-bottom:4px;">이유</div>
+        <textarea class="goal-input" id="dreamReason" rows="2" placeholder="예: 맛있는 음식을 만들어 사람들을 행복하게 해주고 싶어요!" style="width:100%; resize:none;"></textarea>
+      </div>
+      <div class="feedback-bubble show" id="jobFeedback" style="display:none;">🍀 정말 멋진 꿈이에요! 그 직업은 분명히 여러분에게 잘 어울릴 거예요!</div>
+    </div>
+    <button class="btn-next" onclick="goStage4()">다음 단계로 → 🎯</button>
+  </div>
+
+  <!-- 4단계 -->
+  <div id="stage4Screen" class="section-hidden">
+    <div class="stage-header">
+      <div class="stage-badge">🎯 4단계</div>
+      <div class="stage-title">나의 진로 목표 세우기</div>
+      <div class="stage-sub">꿈을 이루기 위한 노력을 적어봐요!</div>
+    </div>
+    <div class="activity-card">
+      <div class="activity-title">📌 앞으로 이렇게 노력할게요!</div>
+      <div class="goal-list">
+        <div class="goal-item"><div class="goal-num">1</div><input class="goal-input" id="goal1" placeholder="예: 요리 유튜브 영상을 매일 하나씩 봐요" /></div>
+        <div class="goal-item"><div class="goal-num">2</div><input class="goal-input" id="goal2" placeholder="예: 가족 밥상을 한 번씩 차려봐요" /></div>
+        <div class="goal-item"><div class="goal-num">3</div><input class="goal-input" id="goal3" placeholder="예: 요리 자격증에 대해 알아봐요" /></div>
+      </div>
+    </div>
+    <div class="activity-card" style="background:linear-gradient(135deg,#fff5e6,#ffe0f0); border:1px solid #ffb3c6;">
+      <div style="text-align:center; font-size:24px; margin-bottom:8px;">💌</div>
+      <div style="text-align:center; font-size:15px; font-weight:800; color:#5a3e75; margin-bottom:6px;">스스로에게 응원의 말을 써봐요</div>
+      <textarea class="goal-input" id="selfCheer" rows="2" placeholder="예: 나는 할 수 있어! 나는 멋진 미래를 만들 수 있어!" style="width:100%; resize:none; background:transparent; border:1px solid #d4a5c9;"></textarea>
+    </div>
+    <button class="btn-next" onclick="goFinal()">✨ 최종 피드백 받기!</button>
+  </div>
+
+  <!-- 최종 화면 -->
+  <div id="finalScreen" class="section-hidden">
+    <div style="text-align:center; margin-bottom:1.5rem;">
+      <div style="font-size:52px; margin-bottom:8px;">🎉</div>
+      <div style="font-size:22px; font-weight:800; color:#2d2d2d;" id="finalName">대단해요!</div>
+      <div style="font-size:14px; color:#888; margin-top:4px;">모든 탐험을 완료했어요! 결과를 확인해봐요</div>
+    </div>
+    <div class="final-card" id="finalSummary"></div>
+    <div class="ai-feedback-box">
+      <div class="ai-label">🤖 선생님 AI의 특별 격려 메시지</div>
+      <div class="ai-text" id="aiFeedback"><span style="color:#9c89b8;">✨ 메시지를 준비하는 중이에요...</span></div>
+    </div>
+    <button class="btn-next" style="margin-top:1rem; background:linear-gradient(135deg,#00b894,#00cec9);" onclick="restartGame()">🔄 다시 해보기</button>
+  </div>
+</div>
+
+<script>
+let selectedSkills = [];
+let selectedJobs = [];
+let userName = '';
+
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx;
+function getCtx() { if (!ctx) ctx = new AudioCtx(); return ctx; }
+function playTone(freq, type, dur, vol) {
+  try {
+    const c = getCtx(); const o = c.createOscillator(); const g = c.createGain();
+    o.connect(g); g.connect(c.destination);
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, c.currentTime);
+    g.gain.setValueAtTime(vol || 0.3, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    o.start(); o.stop(c.currentTime + dur);
+  } catch(e) {}
+}
+function playSuccess() { [523,659,784,1047].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.2,0.25),i*80)); }
+function playSelect() { playTone(660,'sine',0.12,0.2); }
+function playNext() { [392,523,659].forEach((f,i)=>setTimeout(()=>playTone(f,'triangle',0.15,0.18),i*60)); }
+function playFinal() { [523,587,659,698,784,880,988,1047].forEach((f,i)=>setTimeout(()=>playTone(f,'sine',0.22,0.2),i*70)); }
+
+function burst(emoji, x, y) {
+  for (let i=0;i<5;i++) {
+    const el = document.createElement('div');
+    el.className = 'star-burst'; el.textContent = emoji;
+    el.style.left=(x+(Math.random()-0.5)*80)+'px';
+    el.style.top=(y+(Math.random()-0.5)*40)+'px';
+    el.style.fontSize=(20+Math.random()*16)+'px';
+    el.style.animationDelay=(Math.random()*0.3)+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),1500);
+  }
+}
+
+function show(id) {
+  ['introScreen','stage1Screen','stage2Screen','stage3Screen','stage4Screen','finalScreen']
+    .forEach(s=>document.getElementById(s).classList.add('section-hidden'));
+  document.getElementById(id).classList.remove('section-hidden');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function setProgress(pct, label) {
+  document.getElementById('progressBar').style.width=pct+'%';
+  document.getElementById('stepLabel').textContent=label;
+}
+
+function startGame() {
+  userName = document.getElementById('nameInput').value.trim() || '친구';
+  playSuccess();
+  show('stage1Screen');
+  setProgress(20,'1단계 진행 중 · 나를 알아보기');
+}
+
+function toggleSkill(el, name) {
+  playSelect();
+  const idx=selectedSkills.indexOf(name);
+  if(idx===-1){ selectedSkills.push(name); el.classList.add('selected'); burst('⭐',el.getBoundingClientRect().left+20,el.getBoundingClientRect().top); }
+  else { selectedSkills.splice(idx,1); el.classList.remove('selected'); }
+}
+function toggleJob(el, name) {
+  playSelect();
+  const idx=selectedJobs.indexOf(name);
+  if(idx===-1){ selectedJobs.push(name); el.classList.add('selected'); burst('🌟',el.getBoundingClientRect().left+20,el.getBoundingClientRect().top); setTimeout(()=>{ document.getElementById('jobFeedback').style.display='block'; },400); }
+  else { selectedJobs.splice(idx,1); el.classList.remove('selected'); }
+}
+function showPraiseFeedback() {
+  const vals=[1,2,3].map(i=>document.getElementById('praise'+i).value.trim());
+  if(vals.some(v=>v.length>0)) document.getElementById('praiseFeedback').classList.add('show');
+}
+
+function goStage2() {
+  playNext(); burst('💪',window.innerWidth/2,200);
+  const msgs=[`${userName}님, 정말 멋져요! 여러분의 장점이 빛나고 있어요!`,`와! 이렇게 잘하는 게 많군요! 1단계 완벽 통과예요! 🌟`,`훌륭해요 ${userName}님! 나를 잘 알아가고 있어요!`];
+  document.getElementById('cheerMessage').textContent=msgs[Math.floor(Math.random()*msgs.length)];
+  show('stage2Screen'); setProgress(45,'2단계 진행 중 · 내 강점 찾기');
+}
+function goStage3() { playNext(); burst('🔍',window.innerWidth/2,200); show('stage3Screen'); setProgress(65,'3단계 진행 중 · 직업 탐색하기'); }
+function goStage4() { playNext(); burst('🎯',window.innerWidth/2,200); show('stage4Screen'); setProgress(85,'4단계 진행 중 · 진로 목표 세우기'); }
+
+async function goFinal() {
+  playFinal(); burst('🎉',window.innerWidth/2,200);
+  show('finalScreen'); setProgress(100,'완료! 🎊');
+  document.getElementById('finalName').textContent=`${userName}님, 정말 대단해요! 🎉`;
+
+  const bestSkill=document.getElementById('bestSkill').value.trim()||'(미작성)';
+  const praises=[1,2,3].map(i=>document.getElementById('praise'+i).value.trim()).filter(v=>v);
+  const dreamJob=document.getElementById('dreamJob').value.trim()||'(미작성)';
+  const dreamReason=document.getElementById('dreamReason').value.trim()||'(미작성)';
+  const goals=[1,2,3].map(i=>document.getElementById('goal'+i).value.trim()).filter(v=>v);
+  const selfCheer=document.getElementById('selfCheer').value.trim()||'';
+
+  document.getElementById('finalSummary').innerHTML=`
+    <div class="final-title">📋 ${userName}님의 진로 탐색 결과</div>
+    <div class="final-section"><div class="final-label">⭐ 잘하고 좋아하는 것</div>
+      <div class="final-chips">${selectedSkills.length?selectedSkills.map(s=>`<span class="chip">${s}</span>`).join(''):'<span class="final-value">미선택</span>'}</div></div>
+    <div class="final-section"><div class="final-label">✍️ 가장 잘하는 것</div><div class="final-value">${bestSkill}</div></div>
+    ${praises.length?`<div class="final-section"><div class="final-label">💬 받은 칭찬</div><div class="final-value">${praises.join(' / ')}</div></div>`:''}
+    <div class="final-section"><div class="final-label">🏅 관심 직업</div>
+      <div class="final-chips">${selectedJobs.length?selectedJobs.map(j=>`<span class="chip">${j}</span>`).join(''):'<span class="final-value">미선택</span>'}</div></div>
+    <div class="final-section"><div class="final-label">🌟 꿈의 직업</div><div class="final-value">${dreamJob}</div></div>
+    <div class="final-section"><div class="final-label">💭 선택한 이유</div><div class="final-value">${dreamReason}</div></div>
+    ${goals.length?`<div class="final-section"><div class="final-label">🎯 나의 노력 계획</div>${goals.map((g,i)=>`<div class="final-value" style="margin-top:4px;">${i+1}. ${g}</div>`).join('')}</div>`:''}
+    ${selfCheer?`<div class="final-section"><div class="final-label">💌 나를 향한 응원 한마디</div><div class="final-value" style="font-style:italic;color:#7b5ea7;">"${selfCheer}"</div></div>`:''}
+  `;
+
+  const prompt=`당신은 특수교육 담당 선생님이에요. 고등학교 특수학급 학생에게 따뜻하고 구체적인 격려 메시지를 써주세요.\n\n학생 이름: ${userName}\n잘하고 좋아하는 것: ${selectedSkills.join(', ')||'다양한 활동'}\n가장 잘하는 것: ${bestSkill}\n칭찬 받은 것: ${praises.join(', ')||'많은 칭찬'}\n관심 직업: ${selectedJobs.join(', ')||dreamJob}\n꿈의 직업: ${dreamJob}\n이유: ${dreamReason}\n노력 계획: ${goals.join(', ')||'열심히 노력'}\n응원 한마디: ${selfCheer}\n\n위 정보를 바탕으로 학생에게 직접 말하는 형식으로, 200자 내외의 따뜻하고 구체적인 격려 메시지를 작성해주세요. 학생의 강점과 꿈을 언급하고, 구체적인 노력 계획을 칭찬하며, 자신감을 북돋아 주세요. 이모지를 2~3개 사용해서 밝고 따뜻한 느낌을 주세요.`;
+
+  try {
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    const text=data.content.map(b=>b.text||'').join('');
+    document.getElementById('aiFeedback').innerHTML=`<span style="font-size:14px;line-height:1.8;">${text.replace(/\n/g,'<br>')}</span>`;
+    playSuccess();
+  } catch(e) {
+    document.getElementById('aiFeedback').innerHTML=`<span style="font-size:14px;line-height:1.8;">${userName}님, 정말 훌륭해요! 🌟<br>나만의 강점과 꿈을 이렇게 잘 정리했다니 대단해요! ${dreamJob}이 되고 싶다는 꿈, 꼭 이루어질 거예요.<br>오늘 세운 노력 계획을 하나씩 실천하면 분명히 멋진 미래가 기다리고 있어요! 💪</span>`;
+  }
+}
+
+function restartGame() {
+  selectedSkills=[]; selectedJobs=[];
+  document.querySelectorAll('.skill-item.selected').forEach(el=>el.classList.remove('selected'));
+  document.querySelectorAll('.job-item.selected').forEach(el=>el.classList.remove('selected'));
+  ['bestSkill','praise1','praise2','praise3','dreamJob','dreamReason','goal1','goal2','goal3','selfCheer'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  document.querySelectorAll('.feedback-bubble').forEach(el=>el.classList.remove('show'));
+  document.getElementById('jobFeedback').style.display='none';
+  document.getElementById('nameInput').value='';
+  show('introScreen'); setProgress(0,'시작 전');
+}
+</script>
+</body>
+</html>
